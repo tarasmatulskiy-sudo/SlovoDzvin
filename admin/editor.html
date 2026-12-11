@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Редактор — SlovoDzvin</title>
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+
+<body>
+
+<header class="admin-header">
+  <a class="admin-logo" href="dashboard.html">🔔 SlovoDzvin</a>
+  <a href="posts.html">Назад до статей</a>
+</header>
+
+<main class="admin-content">
+
+  <h1 id="editorTitle">Нова публікація</h1>
+
+  <form id="postForm" class="admin-panel">
+
+    <label for="title">Заголовок</label>
+    <input id="title" type="text" required>
+
+    <label for="slug">Посилання (slug)</label>
+    <input id="slug" type="text" required>
+
+    <label for="page_slug">На яку сторінку додати матеріал?</label>
+    <select id="page_slug">
+      <option value="index">Головна</option>
+      <option value="language">Українська мова</option>
+      <option value="literature">Література</option>
+      <option value="nmt">Підготовка до НМТ</option>
+      <option value="tests">Тести</option>
+      <option value="methodical">Методична скарбничка</option>
+      <option value="students">Творчість учнів</option>
+      <option value="culture">Культура мовлення</option>
+      <option value="my-region">Мій край</option>
+      <option value="extracurricular">Позакласна робота</option>
+      <option value="media">Медіатека</option>
+      <option value="students-help">На допомогу учням</option>
+      <option value="about">Про вчителя</option>
+      <option value="contacts">Контакти</option>
+    </select>
+
+    <label for="category">Категорія матеріалу</label>
+    <select id="category">
+      <option value="Українська мова">Українська мова</option>
+      <option value="Українська література">Українська література</option>
+      <option value="Підготовка до НМТ">Підготовка до НМТ</option>
+      <option value="Культура мовлення">Культура мовлення</option>
+      <option value="Краєзнавство">Краєзнавство</option>
+      <option value="Позакласна робота">Позакласна робота</option>
+      <option value="Медіатека">Медіатека</option>
+      <option value="Навчальні матеріали">Навчальні матеріали</option>
+      <option value="Методична скарбничка">Методична скарбничка</option>
+      <option value="Новини">Новини</option>
+    </select>
+
+    <label for="excerpt">Короткий опис</label>
+    <textarea id="excerpt" rows="3"></textarea>
+
+    <label for="content">Текст статті</label>
+    <textarea id="content" rows="12"></textarea>
+
+    <label for="status">Статус публікації</label>
+    <select id="status">
+      <option value="draft">Чернетка</option>
+      <option value="published">Опублікувати</option>
+    </select>
+
+    <button class="action-button" type="submit" id="saveButton">
+      Зберегти
+    </button>
+
+    <p id="message" role="status" aria-live="polite"></p>
+
+  </form>
+
+</main>
+
+<script type="module">
+
+import { supabase } from "../js/supabase.js";
+import { requireAdmin } from "../js/admin.js";
+
+if (await requireAdmin()) {
+
+  const form = document.getElementById("postForm");
+  const message = document.getElementById("message");
+  const saveButton = document.getElementById("saveButton");
+
+  const params = new URLSearchParams(window.location.search);
+  const id = params.get("id");
+
+  const fields = [
+    "title",
+    "slug",
+    "page_slug",
+    "category",
+    "excerpt",
+    "content",
+    "status"
+  ];
+
+  // Формування slug із заголовка
+  document.getElementById("title").addEventListener("input", event => {
+    if (!id) {
+      document.getElementById("slug").value =
+        event.target.value
+          .trim()
+          .toLowerCase()
+          .replace(/[^a-zа-яіїєґ0-9\s-]/gi, "")
+          .replace(/\s+/g, "-");
+    }
+  });
+
+  // Завантаження публікації для редагування
+  if (id) {
+
+    message.textContent = "Завантаження публікації...";
+
+    const { data, error } = await supabase
+      .from("posts")
+      .select("*")
+      .eq("id", id)
+      .single();
+
+    if (error) {
+
+      message.textContent = "Помилка: " + error.message;
+
+    } else {
+
+      document.getElementById("editorTitle").textContent =
+        "Редагування публікації";
+
+      fields.forEach(field => {
+        const element = document.getElementById(field);
+
+        if (element) {
+          element.value = data[field] ?? "";
+        }
+      });
+
+      message.textContent = "Публікацію завантажено.";
+    }
+  }
+
+  // Збереження публікації
+  form.addEventListener("submit", async event => {
+
+    event.preventDefault();
+
+    const record = {
+      title: document.getElementById("title").value.trim(),
+
+      slug: document.getElementById("slug").value
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, "-"),
+
+      page_slug: document.getElementById("page_slug").value,
+
+      category: document.getElementById("category").value,
+
+      excerpt: document.getElementById("excerpt").value.trim(),
+
+      content: document.getElementById("content").value,
+
+      status: document.getElementById("status").value,
+
+      updated_at: new Date().toISOString()
+    };
+
+    if (!record.title || !record.slug) {
+      message.textContent = "Заповніть заголовок і посилання.";
+      return;
+    }
+
+    if (record.status === "published") {
+      record.published_at = new Date().toISOString();
+    }
+
+    saveButton.disabled = true;
+    saveButton.textContent = "Збереження...";
+    message.textContent = "";
+
+    const result = id
+      ? await supabase
+          .from("posts")
+          .update(record)
+          .eq("id", id)
+      : await supabase
+          .from("posts")
+          .insert(record);
+
+    if (result.error) {
+
+      message.textContent = "Помилка збереження: " +
+        result.error.message;
+
+    } else {
+
+      message.textContent = "Публікацію успішно збережено!";
+
+      if (!id) {
+        form.reset();
+      }
+    }
+
+    saveButton.disabled = false;
+    saveButton.textContent = "Зберегти";
+
+  });
+
+}
+
+</script>
+
+</body>
+</html>
+```

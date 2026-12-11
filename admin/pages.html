@@ -1,0 +1,248 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Редактор сторінок — SlovoDzvin CMS</title>
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+
+<body>
+
+<header class="admin-header">
+  <a class="admin-logo" href="dashboard.html">
+    🔔 SlovoDzvin <span>CMS</span>
+  </a>
+  <a href="dashboard.html">← До панелі керування</a>
+</header>
+
+<main class="admin-content">
+
+  <div class="dashboard-welcome">
+    <div>
+      <h1>Редактор сторінок</h1>
+      <p>Керуйте текстами та заголовками сторінок сайту.</p>
+    </div>
+  </div>
+
+  <form id="pageForm" class="admin-panel">
+
+    <label for="slug">Оберіть сторінку</label>
+
+    <select id="slug" required>
+      <option value="index">Головна</option>
+      <option value="about">Про вчителя</option>
+      <option value="language">Українська мова</option>
+      <option value="literature">Література</option>
+      <option value="nmt">Підготовка до НМТ</option>
+      <option value="tests">Тести</option>
+      <option value="methodical">Методична скарбничка</option>
+      <option value="students">Творчість учнів</option>
+      <option value="culture">Культура мовлення</option>
+      <option value="my-region">Мій край</option>
+      <option value="extracurricular">Позакласна робота</option>
+      <option value="media">Медіатека</option>
+      <option value="students-help">На допомогу учням</option>
+      <option value="contacts">Контакти</option>
+    </select>
+
+    <label for="title">Заголовок сторінки</label>
+
+    <input
+      type="text"
+      id="title"
+      placeholder="Введіть заголовок сторінки"
+      maxlength="200"
+      required
+    >
+
+    <label for="content">Текст сторінки</label>
+
+    <textarea
+      id="content"
+      rows="16"
+      placeholder="Введіть текст сторінки..."
+    ></textarea>
+
+    <button type="submit" class="action-button" id="saveButton">
+      Зберегти сторінку
+    </button>
+
+    <p id="message" class="stats-message"
+       role="status" aria-live="polite"></p>
+
+  </form>
+
+  <footer class="admin-footer">
+    SlovoDzvin CMS © 2026
+  </footer>
+
+</main>
+
+<script type="module">
+
+import { supabase } from "../js/supabase.js";
+import { requireAdmin } from "../js/admin.js";
+
+const user = await requireAdmin();
+
+if (user) {
+
+  const form = document.getElementById("pageForm");
+  const slug = document.getElementById("slug");
+  const title = document.getElementById("title");
+  const content = document.getElementById("content");
+  const message = document.getElementById("message");
+  const saveButton = document.getElementById("saveButton");
+
+  let loading = false;
+  let saving = false;
+
+  // Повідомлення
+  function showMessage(text) {
+    message.textContent = text;
+  }
+
+  // Завантаження сторінки
+  async function loadPage() {
+
+    if (loading || saving) return;
+
+    loading = true;
+
+    slug.disabled = true;
+    title.disabled = true;
+    content.disabled = true;
+
+    title.value = "";
+    content.value = "";
+
+    showMessage("Завантаження сторінки...");
+
+    try {
+
+      const { data, error } = await supabase
+        .from("pages")
+        .select("slug, title, content")
+        .eq("slug", slug.value)
+        .maybeSingle();
+
+      if (error) {
+        throw error;
+      }
+
+      if (data) {
+
+        title.value = data.title || "";
+        content.value = data.content || "";
+
+        showMessage("Сторінку завантажено успішно.");
+
+      } else {
+
+        showMessage(
+          "Нової сторінки ще немає в базі. Можна створити її."
+        );
+
+      }
+
+    } catch (error) {
+
+      console.error("Помилка завантаження:", error);
+
+      showMessage(
+        "Не вдалося завантажити сторінку: " + error.message
+      );
+
+    } finally {
+
+      loading = false;
+
+      slug.disabled = false;
+      title.disabled = false;
+      content.disabled = false;
+
+    }
+
+  }
+
+  // Перемикання сторінок
+  slug.addEventListener("change", loadPage);
+
+  // Збереження сторінки
+  form.addEventListener("submit", async (event) => {
+
+    event.preventDefault();
+
+    if (saving || loading) return;
+
+    const pageTitle = title.value.trim();
+
+    if (!pageTitle) {
+
+      showMessage("Введіть заголовок сторінки.");
+      title.focus();
+
+      return;
+    }
+
+    saving = true;
+
+    saveButton.disabled = true;
+    slug.disabled = true;
+
+    saveButton.textContent = "Збереження...";
+    showMessage("Зберігаємо зміни...");
+
+    try {
+
+      const record = {
+        slug: slug.value,
+        title: pageTitle,
+        content: content.value,
+        updated_at: new Date().toISOString()
+      };
+
+      const { error } = await supabase
+        .from("pages")
+        .upsert(record, {
+          onConflict: "slug"
+        });
+
+      if (error) {
+        throw error;
+      }
+
+      showMessage("Сторінку успішно збережено!");
+
+    } catch (error) {
+
+      console.error("Помилка збереження:", error);
+
+      showMessage(
+        "Не вдалося зберегти сторінку: " + error.message
+      );
+
+    } finally {
+
+      saving = false;
+
+      saveButton.disabled = false;
+      slug.disabled = false;
+
+      saveButton.textContent = "Зберегти сторінку";
+
+    }
+
+  });
+
+  // Початкове завантаження
+  await loadPage();
+
+}
+
+</script>
+
+</body>
+</html>

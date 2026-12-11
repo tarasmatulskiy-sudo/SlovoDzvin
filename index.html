@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SlovoDzvin — освітній простір української мови, літератури, творчості та натхнення.">
+  <title>SlovoDzvin — Українське слово</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+
+<header class="header">
+  <a href="index.html" class="logo">🔔 SlovoDzvin</a>
+
+  <button
+    class="menu-button"
+    id="menu-button"
+    type="button"
+    aria-label="Відкрити меню"
+    aria-expanded="false"
+    aria-controls="main-nav"
+  >
+    <span></span>
+    <span></span>
+    <span></span>
+  </button>
+
+  <nav id="main-nav">
+    <a href="index.html">Головна</a>
+    <a href="about.html">Про вчителя</a>
+    <a href="language.html">Українська мова</a>
+    <a href="literature.html">Література</a>
+    <a href="nmt.html">НМТ</a>
+    <a href="tests.html">Тести</a>
+    <a href="methodical.html">Методична скарбничка</a>
+    <a href="students.html">Творчість учнів</a>
+    <a href="culture.html">Культура мовлення</a>
+    <a href="my-region.html">Мій край</a>
+    <a href="extracurricular.html">Позакласна робота</a>
+    <a href="media.html">Медіатека</a>
+    <a href="students-help.html">На допомогу учням</a>
+    <a href="contacts.html">Контакти</a>
+  </nav>
+</header>
+
+<button class="menu-overlay" id="menu-overlay"
+  type="button" aria-label="Закрити меню"></button>
+
+<main>
+
+  <!-- Головний екран -->
+  <section class="hero">
+    <span class="hero-icon">🔔</span>
+
+    <h1>SlovoDzvin</h1>
+
+    <h2>Дзвонимо словом — надихаємо серцем!</h2>
+
+    <p>
+      Твій простір української мови, літератури,
+      творчості та натхнення.
+    </p>
+
+    <a href="language.html" class="btn">Почати навчання</a>
+  </section>
+
+
+  <!-- Привітання -->
+  <section class="section welcome">
+    <div class="welcome-inner">
+      <span class="welcome-icon">📖</span>
+
+      <h2>Ласкаво просимо до SlovoDzvin!</h2>
+
+      <p>
+        Це освітній простір, де українська мова,
+        література, творчість і сучасні технології
+        об'єднуються заради знань та натхнення.
+      </p>
+
+      <p>
+        Відкривай нові можливості, досліджуй красу
+        українського слова, розвивай творчість
+        і впевнено крокуй до власних досягнень!
+      </p>
+    </div>
+  </section>
+
+
+  <!-- Основні навчальні розділи -->
+  <section class="section">
+    <h2>Навчайся та відкривай нове</h2>
+
+    <div class="cards">
+
+      <a href="language.html" class="card">
+        <span>✍️</span>
+        <h3>Українська мова</h3>
+        <p>Правила, вправи та цікаві завдання.</p>
+      </a>
+
+      <a href="literature.html" class="card">
+        <span>📚</span>
+        <h3>Література</h3>
+        <p>Письменники, твори та літературні відкриття.</p>
+      </a>
+
+      <a href="nmt.html" class="card">
+        <span>🎓</span>
+        <h3>Підготовка до НМТ</h3>
+        <p>Корисні матеріали для вступників.</p>
+      </a>
+
+      <a href="tests.html" class="card">
+        <span>🧠</span>
+        <h3>Інтерактивні тести</h3>
+        <p>Перевір свої знання та закріпи вивчене.</p>
+      </a>
+
+    </div>
+  </section>
+
+
+  <!-- Додаткові розділи -->
+  <section class="section">
+    <h2>Ще більше можливостей у SlovoDzvin</h2>
+
+    <div class="cards">
+
+      <a href="culture.html" class="card">
+        <span>🗣️</span>
+        <h3>Культура мовлення</h3>
+        <p>Говорімо правильно, красиво та грамотно.</p>
+      </a>
+
+      <a href="my-region.html" class="card">
+        <span>🏡</span>
+        <h3>Мій край</h3>
+        <p>Історія, традиції, культура та видатні люди рідного краю.</p>
+      </a>
+
+      <a href="extracurricular.html" class="card">
+        <span>🎭</span>
+        <h3>Позакласна робота</h3>
+        <p>Свята, конкурси, проєкти та творчі зустрічі.</p>
+      </a>
+
+      <a href="media.html" class="card">
+        <span>🎬</span>
+        <h3>Медіатека</h3>
+        <p>Відео, аудіо, презентації та навчальні матеріали.</p>
+      </a>
+
+      <a href="students-help.html" class="card">
+        <span>💡</span>
+        <h3>На допомогу учням</h3>
+        <p>Пам'ятки, правила, поради та матеріали для навчання.</p>
+      </a>
+
+    </div>
+  </section>
+
+
+  <!-- Останні публікації -->
+  <section class="section">
+    <h2>Останні публікації</h2>
+
+    <div
+      class="cards"
+      id="latestPosts"
+      aria-live="polite"
+    >
+      <p>Завантаження публікацій...</p>
+    </div>
+  </section>
+
+</main>
+
+
+<!-- Підвал сайту -->
+<footer>
+  <h3>SlovoDzvin 🔔</h3>
+
+  <p>Дзвонимо словом — надихаємо серцем!</p>
+
+  <p>© 2026 Усі права захищені</p>
+</footer>
+
+
+<!-- Основний JavaScript -->
+<script src="js/script.js"></script>
+
+
+<!-- Завантаження публікацій із Supabase -->
+<script type="module">
+  import { loadPosts } from "./js/public.js";
+
+  document.addEventListener("DOMContentLoaded", () => {
+    loadPosts("latestPosts");
+  });
+</script>
+
+</body>
+</html>
+```

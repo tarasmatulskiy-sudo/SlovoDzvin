@@ -1,0 +1,183 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Конструктор тестів — SlovoDzvin</title>
+<link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+<header class="admin-header">
+<a class="admin-logo" href="dashboard.html">🔔 SlovoDzvin</a>
+<a href="dashboard.html">Кабінет</a>
+</header>
+<main class="admin-content">
+<h1>Конструктор тестів</h1>
+<form id="testForm" class="admin-panel">
+<label>Назва тесту</label>
+<input id="title" required>
+<label>Опис</label>
+<textarea id="description"></textarea>
+<div id="questions"></div>
+<button type="button" id="addQuestion">+ Додати запитання</button>
+<label>Статус</label>
+<select id="status">
+<option value="draft">Чернетка</option>
+<option value="published">Опублікувати</option>
+</select>
+<button class="action-button">Зберегти тест</button>
+<p id="message" role="status"></p>
+</form>
+<h2>Мої тести</h2>
+<div id="testList"></div>
+</main>
+
+<script type="module">
+import { supabase } from "../js/supabase.js";
+import { requireAdmin } from "../js/admin.js";
+
+if (await requireAdmin()) {
+  const container = document.getElementById("questions");
+  const form = document.getElementById("testForm");
+  let questions = [];
+
+  function renderQuestions() {
+    container.replaceChildren();
+
+    questions.forEach((q, index) => {
+      const box = document.createElement("div");
+      box.className = "admin-panel";
+
+      const heading = document.createElement("h3");
+      heading.textContent = "Запитання " + (index + 1);
+
+      const question = document.createElement("input");
+      question.placeholder = "Текст запитання";
+      question.value = q.question;
+      question.required = true;
+      question.oninput = () => q.question = question.value;
+
+      box.append(heading, question);
+
+      q.answers.forEach((answer, j) => {
+        const label = document.createElement("label");
+        label.textContent = "Варіант " + (j + 1);
+
+        const input = document.createElement("input");
+        input.value = answer;
+        input.required = true;
+        input.oninput = () => q.answers[j] = input.value;
+
+        const radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = "correct-" + index;
+        radio.checked = q.correct === j;
+        radio.onchange = () => q.correct = j;
+
+        const correctLabel = document.createElement("label");
+        correctLabel.append(radio, " Правильна відповідь");
+
+        box.append(label, input, correctLabel);
+      });
+
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.textContent = "Видалити запитання";
+      remove.onclick = () => {
+        questions.splice(index, 1);
+        renderQuestions();
+      };
+
+      box.append(remove);
+      container.append(box);
+    });
+  }
+
+  function addQuestion() {
+    questions.push({
+      question: "",
+      answers: ["", "", ""],
+      correct: 0
+    });
+    renderQuestions();
+  }
+
+  document.getElementById("addQuestion")
+    .addEventListener("click", addQuestion);
+
+  addQuestion();
+
+  async function loadTests() {
+    const { data, error } = await supabase
+      .from("tests").select("*")
+      .order("created_at", { ascending: false });
+
+    const list = document.getElementById("testList");
+    list.replaceChildren();
+
+    if (error) {
+      document.getElementById("message").textContent = error.message;
+      return;
+    }
+
+    data.forEach(test => {
+      const row = document.createElement("div");
+      row.className = "admin-panel";
+
+      const title = document.createElement("strong");
+      title.textContent = test.title + " — " + test.status;
+
+      const remove = document.createElement("button");
+      remove.textContent = "Видалити";
+      remove.onclick = async () => {
+        if (!confirm("Видалити тест?")) return;
+        const { error } = await supabase.from("tests")
+          .delete().eq("id", test.id);
+        if (error) alert(error.message);
+        else loadTests();
+      };
+
+      row.append(title, remove);
+      list.append(row);
+    });
+  }
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    if (!questions.length || questions.some(q =>
+      !q.question.trim() ||
+      q.answers.some(a => !a.trim()) ||
+      !Number.isInteger(q.correct)
+    )) {
+      document.getElementById("message").textContent =
+        "Заповніть усі запитання та варіанти відповідей.";
+      return;
+    }
+
+    const record = {
+      title: document.getElementById("title").value.trim(),
+      description: document.getElementById("description").value,
+      questions,
+      status: document.getElementById("status").value
+    };
+
+    const { error } = await supabase.from("tests").insert(record);
+
+    document.getElementById("message").textContent =
+      error ? error.message : "Тест успішно створено!";
+
+    if (!error) {
+      form.reset();
+      questions = [];
+      addQuestion();
+      loadTests();
+    }
+  });
+
+  await loadTests();
+}
+</script>
+</body>
+</html>

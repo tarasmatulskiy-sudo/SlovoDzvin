@@ -1,0 +1,101 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Публікація — SlovoDzvin">
+  <title>Публікація — SlovoDzvin</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<header class="header">
+  <a class="logo" href="index.html">🔔 SlovoDzvin</a>
+
+  <nav>
+    <a href="index.html">Головна</a>
+    <a href="about.html">Про нас</a>
+    <a href="materials.html">Матеріали</a>
+    <a href="contacts.html">Контакти</a>
+  </nav>
+</header>
+
+<main class="container">
+
+  <article class="card article-content" id="article">
+    <p>Завантаження публікації...</p>
+  </article>
+
+  <p>
+    <a href="index.html">← Повернутися на головну</a>
+  </p>
+
+</main>
+
+<footer class="footer">
+  <p>© 2026 SlovoDzvin. Усі права захищені.</p>
+</footer>
+
+<script type="module">
+  import { supabase } from "./js/supabase.js";
+
+  const article = document.getElementById("article");
+  const params = new URLSearchParams(window.location.search);
+  const id = params.get("id");
+
+  async function loadArticle() {
+    if (!id) {
+      article.textContent = "Публікацію не знайдено.";
+      return;
+    }
+
+    try {
+      const { data, error } = await supabase
+        .from("posts")
+        .select("title,category,content,published_at")
+        .eq("id", id)
+        .eq("status", "published")
+        .single();
+
+      if (error || !data) {
+        article.textContent = "Не вдалося знайти публікацію.";
+        return;
+      }
+
+      document.title = data.title + " — SlovoDzvin";
+
+      article.replaceChildren();
+
+      const category = document.createElement("p");
+      category.textContent = data.category || "";
+
+      const title = document.createElement("h1");
+      title.textContent = data.title;
+
+      const date = document.createElement("p");
+
+      if (data.published_at) {
+        date.textContent = new Date(data.published_at)
+          .toLocaleDateString("uk-UA");
+      }
+
+      const content = document.createElement("div");
+      content.className = "article-body";
+      content.style.whiteSpace = "pre-wrap";
+      content.textContent = data.content || "Текст публікації відсутній.";
+
+      article.append(category, title, date, content);
+
+    } catch (error) {
+      console.error("Помилка завантаження статті:", error);
+      article.textContent = "Сталася помилка. Спробуйте пізніше.";
+    }
+  }
+
+  loadArticle();
+</script>
+
+</body>
+</html>
