@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SlovoDzvin CMS — Панель керування</title>
+<link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+
+<header class="admin-header">
+  <a href="dashboard.html" class="admin-logo">
+    🔔 SlovoDzvin <span>CMS</span>
+  </a>
+
+  <div class="admin-user">
+    <span id="teacherName">Учитель</span>
+    <button id="logoutButton" class="logout">Вийти</button>
+  </div>
+</header>
+
+<div class="admin-layout">
+
+  <aside class="sidebar">
+
+    <h3>КЕРУВАННЯ САЙТОМ</h3>
+
+    <a class="active" href="dashboard.html">🏠 Головна</a>
+
+    <p class="sidebar-label">КОНТЕНТ</p>
+
+    <a href="pages.html">📄 Сторінки сайту</a>
+    <a href="posts.html">📰 Статті та новини</a>
+    <a href="materials.html">📁 Навчальні матеріали</a>
+
+    <p class="sidebar-label">НАВЧАННЯ</p>
+
+    <a href="tests.html">📝 Конструктор тестів</a>
+    <a href="gallery.html">🖼️ Медіатека</a>
+
+    <p class="sidebar-label">САЙТ</p>
+
+    <a href="../index.html" target="_blank" rel="noopener noreferrer">
+      🌐 Переглянути сайт
+    </a>
+
+  </aside>
+
+  <main class="admin-content">
+
+    <div class="dashboard-welcome">
+      <div>
+        <h1>Панель керування</h1>
+        <p>Вітаємо у системі керування сайтом SlovoDzvin!</p>
+      </div>
+    </div>
+
+    <section class="dashboard-section">
+
+      <h2>Огляд сайту</h2>
+
+      <div class="stats">
+
+        <div class="stat-card">
+          <span>📰</span>
+          <h2 id="postsCount">—</h2>
+          <p>Статті та новини</p>
+        </div>
+
+        <div class="stat-card">
+          <span>📁</span>
+          <h2 id="materialsCount">—</h2>
+          <p>Навчальні матеріали</p>
+        </div>
+
+        <div class="stat-card">
+          <span>📝</span>
+          <h2 id="testsCount">—</h2>
+          <p>Тести</p>
+        </div>
+
+        <div class="stat-card">
+          <span>🖼️</span>
+          <h2 id="galleryCount">—</h2>
+          <p>Фотографії</p>
+        </div>
+
+        <div class="stat-card">
+          <span>📄</span>
+          <h2>15</h2>
+          <p>Сторінки сайту</p>
+        </div>
+
+      </div>
+
+      <p id="statsMessage" class="stats-message" aria-live="polite">
+        Завантаження статистики...
+      </p>
+
+    </section>
+
+    <section class="admin-panel">
+
+      <h2>Швидкі дії</h2>
+
+      <p>Створюйте та редагуйте матеріали сайту.</p>
+
+      <div class="quick-actions">
+
+        <a href="editor.html">
+          <span>➕</span>
+          Нова публікація
+        </a>
+
+        <a href="pages.html">
+          <span>📄</span>
+          Редагувати сторінки
+        </a>
+
+        <a href="materials.html">
+          <span>📤</span>
+          Завантажити матеріал
+        </a>
+
+        <a href="tests.html">
+          <span>✍️</span>
+          Створити тест
+        </a>
+
+        <a href="gallery.html">
+          <span>📸</span>
+          Додати фотографію
+        </a>
+
+      </div>
+
+    </section>
+
+    <section class="admin-panel">
+
+      <h2>Керування SlovoDzvin</h2>
+
+      <div class="cms-info">
+
+        <div>
+          <strong>📄 Сторінки</strong>
+          <p>Керування розділами освітнього сайту.</p>
+        </div>
+
+        <div>
+          <strong>📰 Публікації</strong>
+          <p>Створення та редагування статей і новин.</p>
+        </div>
+
+        <div>
+          <strong>📚 Навчання</strong>
+          <p>Розміщення матеріалів та інтерактивних тестів.</p>
+        </div>
+
+        <div>
+          <strong>🖼️ Медіатека</strong>
+          <p>Керування зображеннями та фотографіями.</p>
+        </div>
+
+      </div>
+
+    </section>
+
+    <footer class="admin-footer">
+      SlovoDzvin CMS © 2026
+    </footer>
+
+  </main>
+
+</div>
+
+<script type="module">
+
+import { supabase } from "../js/supabase.js";
+import { requireAdmin, logout } from "../js/admin.js";
+
+const user = await requireAdmin();
+
+if (user) {
+
+  const logoutButton = document.getElementById("logoutButton");
+
+  logoutButton.addEventListener("click", logout);
+
+  const tables = [
+    ["posts", "postsCount"],
+    ["materials", "materialsCount"],
+    ["tests", "testsCount"],
+    ["gallery", "galleryCount"]
+  ];
+
+  const statsMessage = document.getElementById("statsMessage");
+
+  try {
+
+    const results = await Promise.all(
+      tables.map(async ([table, elementId]) => {
+
+        const element = document.getElementById(elementId);
+
+        const { count, error } = await supabase
+          .from(table)
+          .select("*", {
+            count: "exact",
+            head: true
+          });
+
+        if (error) {
+          console.error("Помилка таблиці " + table, error);
+          element.textContent = "—";
+          return false;
+        }
+
+        element.textContent = count ?? 0;
+
+        return true;
+
+      })
+    );
+
+    const successful = results.every(Boolean);
+
+    statsMessage.textContent = successful
+      ? "Статистика успішно завантажена."
+      : "Частину статистики не вдалося завантажити. Перевір таблиці та права доступу Supabase.";
+
+  } catch (error) {
+
+    console.error("Помилка статистики:", error);
+
+    statsMessage.textContent =
+      "Помилка підключення до бази даних.";
+
+  }
+
+}
+
+</script>
+
+</body>
+</html>
+```

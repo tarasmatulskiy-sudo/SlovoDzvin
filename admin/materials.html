@@ -1,0 +1,213 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Навчальні матеріали — SlovoDzvin</title>
+<link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+
+<header class="admin-header">
+  <a class="admin-logo" href="dashboard.html">🔔 SlovoDzvin</a>
+  <a href="dashboard.html">Кабінет</a>
+</header>
+
+<main class="admin-content">
+  <h1>Навчальні матеріали</h1>
+
+  <form id="uploadForm" class="admin-panel">
+    <label for="title">Назва документа</label>
+    <input id="title" type="text" required>
+
+    <label for="category">Категорія</label>
+    <select id="category">
+      <option>Українська мова</option>
+      <option>Українська література</option>
+      <option>НМТ</option>
+      <option>Методичні матеріали</option>
+    </select>
+
+    <label for="file">Файл Word або PDF</label>
+    <input id="file" type="file"
+      accept=".pdf,.doc,.docx" required>
+
+    <button class="action-button" type="submit">
+      Завантажити
+    </button>
+
+    <p id="message" role="status"></p>
+  </form>
+
+  <h2>Завантажені матеріали</h2>
+  <div id="materialsList"></div>
+</main>
+
+<script type="module">
+import { supabase } from "../js/supabase.js";
+import { requireAdmin } from "../js/admin.js";
+
+if (await requireAdmin()) {
+
+  const form = document.getElementById("uploadForm");
+  const message = document.getElementById("message");
+  const list = document.getElementById("materialsList");
+  const button = form.querySelector('button[type="submit"]');
+
+  const BUCKET = "learning-materials";
+
+  async function load() {
+    list.textContent = "Завантаження матеріалів...";
+
+    const { data, error } = await supabase
+      .from("materials")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      list.textContent = "Помилка: " + error.message;
+      return;
+    }
+
+    list.replaceChildren();
+
+    if (!data || data.length === 0) {
+      list.textContent = "Матеріалів поки немає.";
+      return;
+    }
+
+    data.forEach(item => {
+      const row = document.createElement("div");
+      row.className = "admin-panel";
+
+      const title = document.createElement("strong");
+      title.textContent =
+        item.title + " (" + (item.file_type || "Файл") + ") ";
+
+      const link = document.createElement("a");
+      link.href = item.file_url ||
+        supabase.storage.from(BUCKET)
+          .getPublicUrl(item.file_path).data.publicUrl;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "Відкрити файл";
+
+      const del = document.createElement("button");
+      del.type = "button";
+      del.textContent = "Видалити";
+
+      del.onclick = async () => {
+        if (!confirm("Видалити матеріал?")) return;
+
+        del.disabled = true;
+
+        try {
+          if (item.file_path) {
+            const { error: storageError } = await supabase.storage
+              .from(BUCKET)
+              .remove([item.file_path]);
+
+            if (storageError) throw storageError;
+          }
+
+          const { error } = await supabase
+            .from("materials")
+            .delete()
+            .eq("id", item.id);
+
+          if (error) throw error;
+
+          await load();
+        } catch (error) {
+          alert("Не вдалося видалити матеріал: " + error.message);
+          del.disabled = false;
+        }
+      };
+
+      row.append(title, link, del);
+      list.appendChild(row);
+    });
+  }
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    if (button.disabled) return;
+
+    const file = document.getElementById("file").files[0];
+    const title = document.getElementById("title").value.trim();
+    const category = document.getElementById("category").value;
+
+    if (!title || !file) {
+      message.textContent = "Заповніть усі поля.";
+      return;
+    }
+
+    if (file.size > 20 * 1024 * 1024) {
+      message.textContent = "Максимальний розмір файлу — 20 МБ.";
+      return;
+    }
+
+    const allowed = [
+      "application/pdf",
+      "application/msword",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    ];
+
+    if (!allowed.includes(file.type)) {
+      message.textContent = "Дозволено лише PDF, DOC та DOCX.";
+      return;
+    }
+
+    button.disabled = true;
+    message.textContent = "Завантаження...";
+
+    const path = crypto.randomUUID() + "-" +
+      file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+
+    try {
+      const { error: uploadError } = await supabase.storage
+        .from(BUCKET)
+        .upload(path, file);
+
+      if (uploadError) throw uploadError;
+
+      const fileUrl = supabase.storage
+        .from(BUCKET)
+        .getPublicUrl(path).data.publicUrl;
+
+      const { error } = await supabase
+        .from("materials")
+        .insert({
+          title,
+          category,
+          description: "",
+          file_name: file.name,
+          file_path: path,
+          file_url: fileUrl,
+          file_type: file.type
+        });
+
+      if (error) {
+        await supabase.storage.from(BUCKET).remove([path]);
+        throw error;
+      }
+
+      message.textContent = "Документ успішно завантажено!";
+      form.reset();
+      await load();
+
+    } catch (error) {
+      message.textContent = "Помилка: " + error.message;
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  await load();
+}
+</script>
+
+</body>
+</html>

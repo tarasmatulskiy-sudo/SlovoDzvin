@@ -1,0 +1,565 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Культура українського мовлення: мовні норми, наголоси, фразеологізми, мовленнєвий етикет та інтерактивні вправи.">
+  <title>Культура мовлення — SlovoDzvin</title>
+  <link rel="stylesheet" href="css/style.css">
+
+  <style>
+    .culture-intro {
+      max-width: 850px;
+      margin: 0 auto;
+      text-align: center;
+      line-height: 1.8;
+    }
+
+    .culture-note {
+      max-width: 900px;
+      margin: 25px auto 0;
+      padding: 20px;
+      background: #f2ead7;
+      border-left: 5px solid var(--gold);
+      border-radius: 8px;
+      line-height: 1.7;
+    }
+
+    .culture-quiz {
+      max-width: 850px;
+      margin: 30px auto;
+      padding: 35px;
+      background: var(--navy);
+      color: white;
+      border-radius: 14px;
+    }
+
+    .culture-quiz h3 {
+      color: var(--gold);
+      margin-bottom: 25px;
+    }
+
+    .quiz-question {
+      margin-bottom: 25px;
+    }
+
+    .quiz-question p {
+      margin-bottom: 12px;
+      font-weight: bold;
+    }
+
+    .quiz-question label {
+      display: block;
+      margin: 10px 0;
+      cursor: pointer;
+      line-height: 1.6;
+    }
+
+    .quiz-question input {
+      margin-right: 8px;
+      accent-color: var(--gold);
+    }
+
+    .quiz-button {
+      background: var(--gold);
+      color: var(--navy);
+      border: none;
+      padding: 13px 25px;
+      border-radius: 7px;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    .quiz-button:hover {
+      background: white;
+    }
+
+    .quiz-result {
+      margin-top: 20px;
+      font-weight: bold;
+      line-height: 1.7;
+    }
+
+    .culture-links {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-top: 25px;
+    }
+
+    .culture-links a {
+      display: inline-block;
+      background: var(--navy);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 7px;
+      text-decoration: none;
+      transition: background 0.3s;
+    }
+
+    .culture-links a:hover {
+      background: var(--blue);
+    }
+
+    @media(max-width: 600px) {
+      .culture-quiz {
+        padding: 23px 17px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- ШАПКА -->
+
+<header class="header">
+  <a href="index.html" class="logo">🔔 SlovoDzvin</a>
+
+  <button
+    class="menu-button"
+    id="menu-button"
+    type="button"
+    aria-label="Відкрити меню"
+    aria-expanded="false"
+    aria-controls="main-nav"
+  >
+    <span></span>
+    <span></span>
+    <span></span>
+  </button>
+
+  <nav id="main-nav">
+    <a href="index.html">Головна</a>
+    <a href="about.html">Про вчителя</a>
+    <a href="language.html">Українська мова</a>
+    <a href="literature.html">Література</a>
+    <a href="nmt.html">НМТ</a>
+    <a href="tests.html">Тести</a>
+    <a href="methodical.html">Методична скарбничка</a>
+    <a href="students.html">Творчість учнів</a>
+    <a href="culture.html">Культура мовлення</a>
+    <a href="my-region.html">Мій край</a>
+    <a href="extracurricular.html">Позакласна робота</a>
+    <a href="media.html">Медіатека</a>
+    <a href="students-help.html">На допомогу учням</a>
+    <a href="contacts.html">Контакти</a>
+  </nav>
+</header>
+
+<button class="menu-overlay" id="menu-overlay"
+  type="button" aria-label="Закрити меню"></button>
+
+<main>
+
+  <!-- ГОЛОВНИЙ ЕКРАН -->
+
+  <section class="hero">
+    <span class="hero-icon">🗣️</span>
+
+    <h1>Культура мовлення</h1>
+
+    <h2>Говорімо красиво, грамотно, переконливо!</h2>
+
+    <p>
+      Українське слово — наша духовна цінність.
+      Бережімо його, збагачуймо власне мовлення
+      та вчімося висловлювати думки красиво й точно.
+    </p>
+
+    <a href="#materials" class="btn">Відкрити мовну скарбницю</a>
+  </section>
+
+  <!-- ВСТУП -->
+
+  <section class="section welcome">
+    <div class="welcome-inner">
+
+      <span class="welcome-icon">📖</span>
+
+      <h2>Мова — дзеркало нашої культури</h2>
+
+      <p>
+        Культура мовлення — це вміння правильно, точно,
+        логічно та доречно користуватися мовними засобами.
+        Вона допомагає нам порозумітися, переконувати,
+        передавати почуття й думки.
+      </p>
+
+      <p>
+        Культура мовлення починається з поваги до співрозмовника,
+        любові до рідного слова та постійного вдосконалення.
+      </p>
+
+    </div>
+  </section>
+
+  <!-- МОВНА СКАРБНИЦЯ -->
+
+  <section class="section" id="materials">
+    <h2>📚 Мовна скарбниця</h2>
+
+    <div class="cards">
+
+      <a href="#norms" class="card">
+        <span>📘</span>
+        <h3>Мовні норми</h3>
+        <p>Дізнаваймося, як правильно вимовляти слова, ставити наголоси та будувати речення.</p>
+      </a>
+
+      <a href="#mistakes" class="card">
+        <span>✍️</span>
+        <h3>Говорімо правильно</h3>
+        <p>Позбуваймося поширених помилок та вдосконалюймо щоденне мовлення.</p>
+      </a>
+
+      <a href="#vocabulary" class="card">
+        <span>🌿</span>
+        <h3>Словникове багатство</h3>
+        <p>Вивчаймо фразеологізми, синоніми, прислів'я та цікаві українські вислови.</p>
+      </a>
+
+      <a href="#etiquette" class="card">
+        <span>🤝</span>
+        <h3>Мовленнєвий етикет</h3>
+        <p>Вчімося ввічливо спілкуватися в різних життєвих ситуаціях.</p>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- МОВНІ НОРМИ -->
+
+  <section class="section" id="norms">
+    <h2>📘 Основні мовні норми</h2>
+
+    <div class="cards">
+
+      <div class="card">
+        <span>🗣️</span>
+        <h3>Орфоепічні норми</h3>
+        <p>Визначають правильну літературну вимову звуків і звукосполучень.</p>
+        <p><strong>Приклад:</strong> чітка вимова українських голосних та приголосних.</p>
+      </div>
+
+      <div class="card">
+        <span>🔊</span>
+        <h3>Акцентуаційні норми</h3>
+        <p>Регулюють правильне наголошування слів.</p>
+        <p><strong>Приклади:</strong> ви́падок, одина́дцять, завда́ння, фахови́й.</p>
+      </div>
+
+      <div class="card">
+        <span>📖</span>
+        <h3>Лексичні норми</h3>
+        <p>Допомагають добирати слова відповідно до їхнього значення.</p>
+        <p><strong>Приклад:</strong> брати участь, а не приймати участь.</p>
+      </div>
+
+      <div class="card">
+        <span>✏️</span>
+        <h3>Граматичні норми</h3>
+        <p>Визначають правильне творення форм слів і побудову речень.</p>
+        <p><strong>Приклад:</strong> згідно з наказом.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ГОВОРІМО ПРАВИЛЬНО -->
+
+  <section class="section" id="mistakes">
+    <h2>✍️ Говорімо правильно!</h2>
+
+    <p class="culture-intro">
+      Звертаймо увагу на поширені мовні помилки.
+      Правильне слово робить наше мовлення точним і природним.
+    </p>
+
+    <div class="cards">
+
+      <div class="card">
+        <h3>❌ Приймати участь</h3>
+        <p><strong>✅ Брати участь</strong></p>
+      </div>
+
+      <div class="card">
+        <h3>❌ На протязі року</h3>
+        <p><strong>✅ Протягом року</strong></p>
+      </div>
+
+      <div class="card">
+        <h3>❌ Згідно наказу</h3>
+        <p><strong>✅ Згідно з наказом</strong></p>
+      </div>
+
+      <div class="card">
+        <h3>❌ Самий кращий</h3>
+        <p><strong>✅ Найкращий</strong></p>
+      </div>
+
+      <div class="card">
+        <h3>❌ Вірна відповідь</h3>
+        <p><strong>✅ Правильна відповідь</strong></p>
+      </div>
+
+      <div class="card">
+        <h3>❌ На протязі дня</h3>
+        <p><strong>✅ Протягом дня</strong></p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- СЛОВНИКОВЕ БАГАТСТВО -->
+
+  <section class="section" id="vocabulary">
+    <h2>🌿 Словникове багатство української мови</h2>
+
+    <div class="cards">
+
+      <div class="card">
+        <span>🌱</span>
+        <h3>Фразеологізми</h3>
+        <p><strong>Бити байдики</strong> — нічого не робити.</p>
+        <p><strong>Зарубати на носі</strong> — добре запам'ятати.</p>
+        <p><strong>Пекти раків</strong> — червоніти від сорому.</p>
+      </div>
+
+      <div class="card">
+        <span>📚</span>
+        <h3>Синоніми</h3>
+        <p>Красивий — вродливий, гарний, чарівний.</p>
+        <p>Говорити — мовити, промовляти, висловлюватися.</p>
+        <p>Сміливий — хоробрий, відважний, безстрашний.</p>
+      </div>
+
+      <div class="card">
+        <span>🌻</span>
+        <h3>Прислів'я</h3>
+        <p>Слово — не горобець, вилетить — не спіймаєш.</p>
+        <p>Хто багато читає, той багато знає.</p>
+        <p>Від теплого слова і лід розмерзає.</p>
+      </div>
+
+      <div class="card">
+        <span>💬</span>
+        <h3>Крилаті вислови</h3>
+        <p>Слово має велику силу.</p>
+        <p>Мова — душа народу.</p>
+        <p>Добре слово краще за багатство.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- МОВЛЕННЄВИЙ ЕТИКЕТ -->
+
+  <section class="section" id="etiquette">
+    <h2>🤝 Мовленнєвий етикет</h2>
+
+    <p class="culture-intro">
+      Мовленнєвий етикет — це правила ввічливого спілкування,
+      які допомагають виявляти повагу до інших людей.
+    </p>
+
+    <div class="cards">
+
+      <div class="card">
+        <span>👋</span>
+        <h3>Привітання</h3>
+        <p>Добрий день! Вітаю вас! Доброго ранку! Раді вас бачити!</p>
+      </div>
+
+      <div class="card">
+        <span>🌷</span>
+        <h3>Подяка</h3>
+        <p>Дякую! Щиро вдячний! Дуже люб'язно з вашого боку!</p>
+      </div>
+
+      <div class="card">
+        <span>🙏</span>
+        <h3>Вибачення</h3>
+        <p>Перепрошую! Вибачте, будь ласка! Прошу пробачення!</p>
+      </div>
+
+      <div class="card">
+        <span>💬</span>
+        <h3>Прохання</h3>
+        <p>Будь ласка! Чи не могли б ви допомогти? Буду вдячний!</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ВІКТОРИНА -->
+
+  <section class="section" id="quiz">
+    <h2>🧠 Перевір себе!</h2>
+
+    <div class="culture-quiz">
+
+      <h3>Мовна мінівікторина</h3>
+
+      <form id="cultureQuiz">
+
+        <div class="quiz-question">
+          <p>1. У якому слові правильно поставлено наголос?</p>
+
+          <label><input type="radio" name="q1" value="a"> а) ви́падок</label>
+          <label><input type="radio" name="q1" value="b"> б) випа́док</label>
+          <label><input type="radio" name="q1" value="c"> в) випадо́к</label>
+        </div>
+
+        <div class="quiz-question">
+          <p>2. Як правильно сказати?</p>
+
+          <label><input type="radio" name="q2" value="a"> а) Приймати участь</label>
+          <label><input type="radio" name="q2" value="b"> б) Брати участь</label>
+          <label><input type="radio" name="q2" value="c"> в) Уділяти участь</label>
+        </div>
+
+        <div class="quiz-question">
+          <p>3. Що означає фразеологізм «бити байдики»?</p>
+
+          <label><input type="radio" name="q3" value="a"> а) Працювати старанно</label>
+          <label><input type="radio" name="q3" value="b"> б) Весело розмовляти</label>
+          <label><input type="radio" name="q3" value="c"> в) Нічого не робити</label>
+        </div>
+
+        <div class="quiz-question">
+          <p>4. Який варіант правильний?</p>
+
+          <label><input type="radio" name="q4" value="a"> а) Згідно з наказом</label>
+          <label><input type="radio" name="q4" value="b"> б) Згідно наказу</label>
+          <label><input type="radio" name="q4" value="c"> в) Згідно до наказу</label>
+        </div>
+
+        <button type="submit" class="quiz-button">
+          Перевірити відповіді
+        </button>
+
+        <p id="quizResult" class="quiz-result"
+           role="status" aria-live="polite"></p>
+
+      </form>
+    </div>
+  </section>
+
+  <!-- ЗАВЕРШАЛЬНИЙ БЛОК -->
+
+  <section class="section welcome">
+    <div class="welcome-inner">
+
+      <span class="welcome-icon">📚</span>
+
+      <h2>Навчаймося та вдосконалюймося!</h2>
+
+      <p>
+        Культура мовлення формується щодня: через читання,
+        спілкування, уважне ставлення до слова та постійну практику.
+      </p>
+
+      <div class="culture-links">
+        <a href="language.html">Українська мова</a>
+        <a href="tests.html">Інтерактивні тести</a>
+        <a href="students-help.html">На допомогу учням</a>
+      </div>
+
+    </div>
+  </section>
+<section class="section" id="published-materials">
+  <h2>📂 Навчальні матеріали</h2>
+  <div class="cards" id="culture-posts">
+    <p>Завантаження матеріалів...</p>
+  </div>
+</section>
+
+</main>
+
+<!-- ПІДВАЛ -->
+
+<footer>
+  <h3>SlovoDzvin 🔔</h3>
+  <p>Дзвонимо словом — надихаємо серцем!</p>
+  <p>© 2026 Усі права захищені</p>
+</footer>
+
+<!-- JAVASCRIPT -->
+
+<script src="js/script.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+  // Активна сторінка меню
+
+  const currentPage = location.pathname.split("/").pop() || "index.html";
+
+  document.querySelectorAll("#main-nav a").forEach(link => {
+    if (link.getAttribute("href") === currentPage) {
+      link.style.color = "#f1cc72";
+      link.setAttribute("aria-current", "page");
+    }
+  });
+
+  // Мовна вікторина
+
+  const quiz = document.getElementById("cultureQuiz");
+  const result = document.getElementById("quizResult");
+
+  if (quiz && result) {
+    quiz.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const answers = {
+        q1: "a",
+        q2: "b",
+        q3: "c",
+        q4: "a"
+      };
+
+      let score = 0;
+      let answered = 0;
+
+      Object.keys(answers).forEach(question => {
+        const selected = quiz.querySelector(
+          `input[name="${question}"]:checked`
+        );
+
+        if (selected) {
+          answered++;
+
+          if (selected.value === answers[question]) {
+            score++;
+          }
+        }
+      });
+
+      if (answered < 4) {
+        result.textContent = "Дай відповіді на всі запитання!";
+        return;
+      }
+
+      result.textContent =
+        `Твій результат: ${score} із 4 правильних відповідей. ` +
+        (score === 4
+          ? "Чудово! Ти добре знаєш українську мову!"
+          : "Продовжуй навчатися — і результат стане ще кращим!");
+    });
+  }
+
+});
+</script>
+
+<button id="scrollTop" class="scroll-top"
+        aria-label="Повернутися нагору"
+        title="На початок сторінки">
+  ↑
+</button>
+
+</body>
+</html>

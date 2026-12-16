@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Фотогалерея — SlovoDzvin</title>
+<link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+<header class="admin-header">
+<a class="admin-logo" href="dashboard.html">🔔 SlovoDzvin</a>
+<a href="dashboard.html">Кабінет</a>
+</header>
+<main class="admin-content">
+<h1>Фотогалерея</h1>
+<form id="galleryForm" class="admin-panel">
+<label>Назва фотографії</label>
+<input id="title" required>
+<label>Опис</label>
+<textarea id="description"></textarea>
+<label>Вибрати фотографію</label>
+<input id="image" type="file"
+accept="image/jpeg,image/png,image/webp" required>
+<button class="action-button">Завантажити фото</button>
+<p id="message" role="status"></p>
+</form>
+<h2>Мої фотографії</h2>
+<div id="galleryList" class="gallery-grid"></div>
+</main>
+<script type="module">
+import { supabase } from "../js/supabase.js";
+import { requireAdmin } from "../js/admin.js";
+
+if (await requireAdmin()) {
+  const form = document.getElementById("galleryForm");
+  const message = document.getElementById("message");
+
+  async function loadGallery() {
+    const { data, error } = await supabase
+      .from("gallery").select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      message.textContent = error.message;
+      return;
+    }
+
+    const list = document.getElementById("galleryList");
+    list.replaceChildren();
+
+    data.forEach(item => {
+      const card = document.createElement("div");
+      card.className = "admin-panel";
+
+      const img = document.createElement("img");
+      img.src = supabase.storage.from("gallery")
+        .getPublicUrl(item.image_path).data.publicUrl;
+      img.alt = item.title;
+      img.loading = "lazy";
+
+      const title = document.createElement("p");
+      title.textContent = item.title;
+
+      const remove = document.createElement("button");
+      remove.textContent = "Видалити";
+      remove.onclick = async () => {
+        if (!confirm("Видалити фотографію?")) return;
+
+        const { error: storageError } = await supabase.storage
+          .from("gallery").remove([item.image_path]);
+
+        if (storageError) {
+          alert(storageError.message);
+          return;
+        }
+
+        const { error } = await supabase.from("gallery")
+          .delete().eq("id", item.id);
+
+        if (error) alert(error.message);
+        else loadGallery();
+      };
+
+      card.append(img, title, remove);
+      list.append(card);
+    });
+  }
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const file = document.getElementById("image").files[0];
+    if (!file || file.size > 5 * 1024 * 1024) {
+      message.textContent = "Виберіть фото розміром до 5 МБ.";
+      return;
+    }
+
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      message.textContent = "Дозволено JPG, PNG або WEBP.";
+      return;
+    }
+
+    const path = crypto.randomUUID() + "-" +
+      file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+
+    message.textContent = "Завантаження...";
+
+    const { error: uploadError } = await supabase.storage
+      .from("gallery").upload(path, file);
+
+    if (uploadError) {
+      message.textContent = uploadError.message;
+      return;
+    }
+
+    const { error } = await supabase.from("gallery").insert({
+      title: document.getElementById("title").value.trim(),
+      description: document.getElementById("description").value,
+      image_path: path
+    });
+
+    if (error) {
+      await supabase.storage.from("gallery").remove([path]);
+      message.textContent = error.message;
+      return;
+    }
+
+    message.textContent = "Фотографію додано!";
+    form.reset();
+    loadGallery();
+  });
+
+  await loadGallery();
+}
+</script>
+</body>
+</html>
+s

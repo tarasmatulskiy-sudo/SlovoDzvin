@@ -1,0 +1,325 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Статті та новини — SlovoDzvin CMS</title>
+<link rel="stylesheet" href="../css/admin.css">
+</head>
+
+<body>
+
+<header class="admin-header">
+
+  <a class="admin-logo" href="dashboard.html">
+    🔔 SlovoDzvin <span>CMS</span>
+  </a>
+
+  <div class="admin-user">
+    <a href="../index.html" target="_blank" rel="noopener noreferrer">
+      Переглянути сайт
+    </a>
+    <button id="logoutButton" class="logout">Вийти</button>
+  </div>
+
+</header>
+
+<main class="admin-content">
+
+  <div class="dashboard-welcome">
+    <div>
+      <h1>Статті та новини</h1>
+      <p>Створення, редагування та керування публікаціями.</p>
+    </div>
+  </div>
+
+  <!-- ШВИДКІ ДІЇ -->
+
+  <section class="admin-panel">
+
+    <a class="action-button" href="editor.html">
+      + Нова публікація
+    </a>
+
+    <p>
+      Усього публікацій:
+      <strong id="postsTotal">—</strong>
+    </p>
+
+  </section>
+
+  <!-- СПИСОК ПУБЛІКАЦІЙ -->
+
+  <section class="admin-panel">
+
+    <h2>Усі публікації</h2>
+
+    <div>
+      <table>
+        <thead>
+          <tr>
+            <th>Назва</th>
+            <th>Розділ</th>
+            <th>Статус</th>
+            <th>Дата створення</th>
+            <th>Дії</th>
+          </tr>
+        </thead>
+
+        <tbody id="postsList">
+          <tr>
+            <td colspan="5">Завантаження...</td>
+          </tr>
+        </tbody>
+
+      </table>
+    </div>
+
+    <p id="postsMessage"
+       class="stats-message"
+       role="status"
+       aria-live="polite"></p>
+
+    <button type="button"
+            id="refreshButton"
+            class="action-button">
+      Оновити список
+    </button>
+
+  </section>
+
+  <footer class="admin-footer">
+    SlovoDzvin CMS © 2026
+  </footer>
+
+</main>
+
+<script type="module">
+
+import { supabase } from "../js/supabase.js";
+import { requireAdmin, logout } from "../js/admin.js";
+
+const user = await requireAdmin();
+
+if (user) {
+
+  const list = document.getElementById("postsList");
+  const message = document.getElementById("postsMessage");
+  const total = document.getElementById("postsTotal");
+  const refreshButton = document.getElementById("refreshButton");
+  const logoutButton = document.getElementById("logoutButton");
+
+  let loading = false;
+
+  // Вихід із CMS
+  logoutButton.addEventListener("click", logout);
+
+  // Переклад статусів
+  function translateStatus(status) {
+
+    const statuses = {
+      draft: "Чернетка",
+      published: "Опубліковано"
+    };
+
+    return statuses[status] || status || "Не вказано";
+  }
+
+  // Форматування дати
+  function formatDate(date) {
+
+    if (!date) return "—";
+
+    const parsedDate = new Date(date);
+
+    if (Number.isNaN(parsedDate.getTime())) {
+      return "—";
+    }
+
+    return parsedDate.toLocaleDateString("uk-UA");
+
+  }
+
+  // Створення комірки таблиці
+  function createCell(value) {
+
+    const cell = document.createElement("td");
+    cell.textContent = value ?? "—";
+
+    return cell;
+
+  }
+
+  // Завантаження публікацій
+  async function loadPosts() {
+
+    if (loading) return;
+
+    loading = true;
+
+    refreshButton.disabled = true;
+    message.textContent = "Завантаження публікацій...";
+
+    list.replaceChildren();
+
+    try {
+
+      const { data, error } = await supabase
+        .from("posts")
+        .select("id, title, category, status, created_at")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        throw error;
+      }
+
+      total.textContent = data.length;
+
+      if (data.length === 0) {
+
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+
+        cell.colSpan = 5;
+        cell.textContent = "Публікацій поки немає.";
+
+        row.appendChild(cell);
+        list.appendChild(row);
+
+        message.textContent =
+          "Створіть першу публікацію за допомогою кнопки вище.";
+
+        return;
+
+      }
+
+      data.forEach(post => {
+
+        const row = document.createElement("tr");
+
+        // Назва
+        row.appendChild(createCell(post.title));
+
+        // Категорія
+        row.appendChild(createCell(post.category));
+
+        // Статус
+        row.appendChild(createCell(
+          translateStatus(post.status)
+        ));
+
+        // Дата
+        row.appendChild(createCell(
+          formatDate(post.created_at)
+        ));
+
+        // Дії
+        const actions = document.createElement("td");
+
+        const edit = document.createElement("a");
+
+        edit.href = "editor.html?id=" +
+          encodeURIComponent(post.id);
+
+        edit.textContent = "Редагувати";
+
+        const remove = document.createElement("button");
+
+        remove.type = "button";
+        remove.textContent = "Видалити";
+
+        remove.addEventListener("click", async () => {
+
+          const confirmed = confirm(
+            "Ви дійсно хочете видалити публікацію «" +
+            post.title +
+            "»?"
+          );
+
+          if (!confirmed) return;
+
+          remove.disabled = true;
+          remove.textContent = "Видалення...";
+
+          try {
+
+            const { error } = await supabase
+              .from("posts")
+              .delete()
+              .eq("id", post.id);
+
+            if (error) {
+              throw error;
+            }
+
+            message.textContent =
+              "Публікацію успішно видалено.";
+
+            await loadPosts();
+
+          } catch (error) {
+
+            console.error("Помилка видалення:", error);
+
+            message.textContent =
+              "Не вдалося видалити публікацію: " +
+              error.message;
+
+            remove.disabled = false;
+            remove.textContent = "Видалити";
+
+          }
+
+        });
+
+        actions.append(edit, document.createTextNode(" "), remove);
+
+        row.appendChild(actions);
+
+        list.appendChild(row);
+
+      });
+
+      message.textContent =
+        "Публікації успішно завантажені.";
+
+    } catch (error) {
+
+      console.error("Помилка завантаження публікацій:", error);
+
+      total.textContent = "—";
+
+      message.textContent =
+        "Помилка завантаження: " + error.message;
+
+      const row = document.createElement("tr");
+      const cell = document.createElement("td");
+
+      cell.colSpan = 5;
+      cell.textContent = "Не вдалося отримати список публікацій.";
+
+      row.appendChild(cell);
+      list.appendChild(row);
+
+    } finally {
+
+      loading = false;
+      refreshButton.disabled = false;
+
+    }
+
+  }
+
+  // Оновлення списку
+  refreshButton.addEventListener("click", loadPosts);
+
+  // Початкове завантаження
+  await loadPosts();
+
+}
+
+</script>
+
+</body>
+</html>
